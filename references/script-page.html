@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[FILM TITLE] Script</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column, a sticky copy bar on top; the article is exactly what lands in Google Docs. */
+:root {
+  --paper: #f7f8fa; --sheet: #ffffff; --ink: #15181d; --muted: #4c5563;
+  --rule: #d5dae2; --accent: #1a5fc4; --accent-ink: #ffffff; --chip: #eef1f6; --ok: #1d7a46;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --body: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #0f1217; --sheet: #171b22; --ink: #e9edf3; --muted: #a3adbb;
+  --rule: #2f3642; --accent: #6ea4ff; --accent-ink: #0b1220; --chip: #222833; --ok: #5fd193; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #0f1217; --sheet: #171b22; --ink: #e9edf3; --muted: #a3adbb;
+  --rule: #2f3642; --accent: #6ea4ff; --accent-ink: #0b1220; --chip: #222833; --ok: #5fd193; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--paper); color: var(--ink); font: 400 18px/1.6 var(--body); margin: 0 }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--sheet) }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--sheet); border-bottom: 1px solid var(--rule);
+  padding-block: 14px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+.bar-in { max-width: 760px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center }
+.copy { font: 700 19px/1 var(--body); background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 10px;
+  min-height: 56px; padding: 0 26px; cursor: pointer; flex: 0 0 auto }
+.copy:hover { filter: brightness(1.08) }
+.copy:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px }
+.how { margin: 0; color: var(--muted); font-size: 16px; flex: 1 1 260px; min-width: 0 }
+.how kbd { font: 500 14px var(--mono); background: var(--chip); border: 1px solid var(--rule); border-radius: 5px; padding: 1px 6px }
+.status { flex-basis: 100%; margin: 0; font-weight: 600; color: var(--ok); min-height: 1.4em; font-size: 17px }
+.status:empty { display: none }
+.wrap { padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+article { max-width: 760px; margin: 0 auto; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: clamp(20px, 5vw, 56px) }
+article h1 { font: 800 clamp(30px, 6vw, 42px)/1.12 var(--display); letter-spacing: -0.01em; margin: 0 0 16px; text-wrap: balance }
+article h2 { font: 800 clamp(24px, 4.6vw, 30px)/1.2 var(--display); margin: 48px 0 12px; padding-top: 22px; border-top: 1px solid var(--rule); text-wrap: balance }
+article h3 { font: 600 22px/1.3 var(--display); margin: 28px 0 8px }
+article p { margin: 0 0 14px }
+article ol, article ul { margin: 0 0 16px; padding-left: 1.6em; display: grid; gap: 8px }
+article li ul { margin-top: 8px }
+article code { font: 500 0.84em var(--mono); background: var(--chip); border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere }
+article pre { background: var(--chip); border-radius: 8px; padding: 14px 16px; overflow-x: auto; margin: 0 0 16px }
+article pre code { background: none; padding: 0; font-size: 15px; overflow-wrap: normal }
+article blockquote { margin: 0 0 16px; padding: 4px 0 4px 18px; border-left: 4px solid var(--accent); color: var(--muted) }
+article blockquote p { margin: 0 }
+.scroll { overflow-x: auto; margin: 0 0 18px }
+table { border-collapse: collapse; width: 100%; font-size: 16px; min-width: 520px }
+th, td { border: 1px solid var(--rule); padding: 8px 10px; text-align: left; vertical-align: top }
+th { background: var(--chip); font-weight: 700 }
+@media (max-width: 480px) { .copy { width: 100% } }
+@media (prefers-reduced-motion: no-preference) { .copy { transition: filter .15s } }
+</style>
+<div class="bar"><div class="bar-in">
+  <button class="copy" id="copy" type="button">Copy for Google Docs</button>
+  <p class="how">Then open a blank Google Doc and paste with <kbd>⌘ V</kbd> (<kbd>Ctrl V</kbd> on Windows). Headings, lists, bold, tables and code come with it.</p>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+</div></div>
+<main class="wrap"><article id="doc">
+<!-- Template for the script page (step 5). Keep the bar, the styles and the copy script as they are; replace
+     everything inside this article with the film's script: a title, one heading per beat with its time range,
+     the narration as paragraphs, and the sources as links at the end. -->
+<h1>[FILM TITLE]</h1>
+<p>[One line: the channel and blueprint this follows, the length, the words per second.]</p>
+<h2>0:00 &#8211; 0:05 &#183; Hook</h2>
+<p>[Narration for this beat.]</p>
+<h2>Sources</h2>
+<ul><li><a href="https://example.com">[Source 1]</a></li><li><a href="https://example.com">[Source 2]</a></li></ul>
+</article></main>
+<script>
+// Builds the copy with inline styles, because Google Docs keeps inline styles but not this page's stylesheet.
+function docsHtml() {
+  const c = document.getElementById("doc").cloneNode(true);
+  const css = (sel, style) => c.querySelectorAll(sel).forEach((el) => el.setAttribute("style", style));
+  c.querySelectorAll(".scroll").forEach((d) => d.replaceWith(...d.childNodes));
+  css("table", "border-collapse:collapse;width:100%");
+  css("th", "border:1px solid #b7bcc4;padding:6px 8px;text-align:left;vertical-align:top;background:#eef1f5;font-weight:bold");
+  css("td", "border:1px solid #b7bcc4;padding:6px 8px;text-align:left;vertical-align:top");
+  css("code", "font-family:'Roboto Mono',Consolas,monospace;background:#f1f3f4");
+  c.querySelectorAll("blockquote").forEach((q) => {
+    const p = document.createElement("p");
+    p.setAttribute("style", "margin-left:0.5in;font-style:italic;color:#3c4043");
+    p.innerHTML = q.textContent.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    q.replaceWith(p);
+  });
+  c.querySelectorAll("pre").forEach((pre) => {
+    const p = document.createElement("p");
+    p.setAttribute("style", "font-family:'Roboto Mono',Consolas,monospace;background:#f1f3f4");
+    p.innerHTML = pre.textContent.split("\n").map((l) => l.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/^ +/, (s) => "&nbsp;".repeat(s.length))).join("<br>");
+    pre.replaceWith(p);
+  });
+  return '<meta charset="utf-8"><div style="font-family:Arial,sans-serif">' + c.innerHTML + "</div>";
+}
+const status = document.getElementById("status");
+const say = (t) => { status.textContent = t; };
+document.getElementById("copy").addEventListener("click", async () => {
+  const html = docsHtml(), text = document.getElementById("doc").innerText;
+  try {
+    await navigator.clipboard.write([new ClipboardItem({
+      "text/html": new Blob([html], { type: "text/html" }),
+      "text/plain": new Blob([text], { type: "text/plain" }) })]);
+    say("Copied. Paste it into a blank Google Doc.");
+    return;
+  } catch (e) { /* fall through to the selection copy */ }
+  const box = document.createElement("div");
+  box.innerHTML = html;
+  box.setAttribute("style", "position:fixed;left:-9999px;top:0");
+  document.body.appendChild(box);
+  const r = document.createRange(); r.selectNodeContents(box);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  s.removeAllRanges(); box.remove();
+  if (ok) { say("Copied. Paste it into a blank Google Doc."); return; }
+  const r2 = document.createRange(); r2.selectNodeContents(document.getElementById("doc"));
+  s.addRange(r2);
+  say("Your browser blocked the button. The guide is selected: press ⌘ C (Ctrl C), then paste into Google Docs.");
+});
+</script>
